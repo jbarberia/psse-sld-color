@@ -1,9 +1,13 @@
-from psse_sld_color import SLDColorer, get_influence_buses, initialize_psse
+from psse_sld_color import SLDColorer, get_influence_buses
 
 
-initialize_psse()
+
 
 colorer = SLDColorer()
+generators = colorer.list_sld_components(component_type="ME")
+for generator in generators:
+    print("{} | buses {}".format(generator.map_string, generator.buses))
+
 seed_buses = [2272, 2356, 2228, 2298]
 influence_buses = get_influence_buses(seed_buses, levels=2)
 

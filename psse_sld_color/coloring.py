@@ -14,6 +14,23 @@ class SLDColorer(object):
         document = self._slider.GetActiveDocument()
         return document.GetDiagram().GetComponents()
 
+    def list_sld_components(self, component_type=None):
+        """List parsed SLD equipment, optionally filtered by its PSSE type code."""
+        selected_type = None
+        if component_type is not None:
+            selected_type = str(component_type).upper()
+            if selected_type not in SUPPORTED_COMPONENT_TYPES:
+                raise ValueError("Unsupported equipment type: %s" % selected_type)
+
+        equipment_list = []
+        for component in self._components():
+            equipment = parse_map_string(component.GetMapString())
+            if equipment is None:
+                continue
+            if selected_type is None or equipment.component_type == selected_type:
+                equipment_list.append(equipment)
+        return equipment_list
+
     def _set_component_color(self, component, color):
         component.SetColor(color)
         component.Update()

@@ -11,6 +11,8 @@ la lógica sin tener PSSE instalado.
 - Colorear los equipos conectados a uno o más buses.
 - Limitar el coloreado a códigos de equipo del SLD, como `LII`, `TR`, `ME` o
   `LO`.
+- Listar los componentes dibujados y filtrarlos por código de equipo, por
+  ejemplo `ME` para generadores.
 - Colorear un único componente por su `MapString` completo. Si ese identificador
   no es único en el diagrama, se informa el error en lugar de colorear varios.
 - Obtener buses de influencia a cierta cantidad de saltos usando la topología
@@ -49,6 +51,10 @@ from psse_sld_color import SLDColorer, get_influence_buses, initialize_psse
 initialize_psse()
 colorer = SLDColorer()
 
+# Listar los generadores dibujados, con su MapString y buses asociados.
+for generator in colorer.list_sld_components(component_type="ME"):
+    print("{} | buses {}".format(generator.map_string, generator.buses))
+
 # Colorear solo líneas conectadas a los buses indicados.
 colorer.color_by_buses(
     [2272, 2356, 2228],
@@ -76,9 +82,17 @@ Con GNU Make y Python disponibles en el `PATH`, desde la raíz del repositorio:
 ```powershell
 make test
 make install
+make clean
 ```
 
 El `Makefile` apunta a `C:/python27/python.exe`, el intérprete de PSSE 34. Si
 Python 2.7 está instalado en otra ruta, ajusta la variable `PYTHON` allí. Las
 pruebas usan dobles simples para `sliderPy` y `psspy`; no necesitan una licencia
 ni una instalación de PSSE.
+
+`make clean` elimina los archivos `.pyc` generados en el paquete, las pruebas y
+los ejemplos.
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia MIT. Consulta [LICENSE](./LICENSE).

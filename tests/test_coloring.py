@@ -52,6 +52,38 @@ class FakeSlider(object):
 
 
 class SLDColorerTests(unittest.TestCase):
+    def test_lists_sld_components_filtered_by_type(self):
+        generator_a = FakeComponent("ME 10 1")
+        line = FakeComponent("LII 10 20 1")
+        generator_b = FakeComponent("ME 30 1")
+        colorer = SLDColorer(
+            FakeSlider([generator_a, line, generator_b, FakeComponent("UNKNOWN")])
+        )
+
+        generators = colorer.list_sld_components(component_type="ME")
+
+        self.assertEqual(
+            [generator.map_string for generator in generators],
+            ["ME 10 1", "ME 30 1"],
+        )
+        self.assertEqual([generator.buses for generator in generators], [(10,), (30,)])
+        self.assertEqual([generator.category for generator in generators], ["generator"] * 2)
+
+    def test_lists_all_supported_components_without_filter(self):
+        colorer = SLDColorer(
+            FakeSlider([FakeComponent("ME 10 1"), FakeComponent("BU 20")])
+        )
+
+        equipment = colorer.list_sld_components()
+
+        self.assertEqual([item.component_type for item in equipment], ["ME", "BU"])
+
+    def test_rejects_unknown_component_type_in_list(self):
+        colorer = SLDColorer(FakeSlider([]))
+
+        with self.assertRaises(ValueError):
+            colorer.list_sld_components(component_type="UNKNOWN")
+
     def test_filters_by_equipment_type_and_colors_linked_objects(self):
         link = FakeComponent("link")
         line = FakeComponent("LII 10 20 1", [link])
