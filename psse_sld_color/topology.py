@@ -1,7 +1,12 @@
-def get_influence_buses(psspy, buses, levels):
+from .psse import _get_psspy
+
+
+def get_influence_buses(buses, levels, psspy_module=None):
     """Return unique buses reachable within ``levels`` PSSE branch steps."""
     if levels < 0:
         raise ValueError("levels must be non-negative")
+    if psspy_module is None:
+        psspy_module = _get_psspy()
 
     roots = []
     seen = set()
@@ -17,14 +22,14 @@ def get_influence_buses(psspy, buses, levels):
     for unused_level in range(levels):
         next_frontier = []
         for bus in frontier:
-            ierr = psspy.inibrn(bus, 2)
+            ierr = psspy_module.inibrn(bus, 2)
             if ierr != 0:
                 raise RuntimeError(
                     "PSSE inibrn failed for bus %s (ierr=%s)" % (bus, ierr)
                 )
 
             while True:
-                ierr, jbus, kbus, circuit_id = psspy.nxtbrn3(bus)
+                ierr, jbus, kbus, circuit_id = psspy_module.nxtbrn3(bus)
                 if ierr != 0:
                     break
                 for neighbor in (jbus, kbus):

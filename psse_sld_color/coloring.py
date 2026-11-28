@@ -1,4 +1,5 @@
 from .map_strings import SUPPORTED_COMPONENT_TYPES, parse_map_string
+from .psse import _get_slider
 
 
 class SLDColorer(object):
@@ -6,9 +7,7 @@ class SLDColorer(object):
 
     def __init__(self, slider_module=None):
         if slider_module is None:
-            import sliderPy
-
-            slider_module = sliderPy
+            slider_module = _get_slider()
         self._slider = slider_module
 
     def _components(self):

@@ -37,16 +37,24 @@ class GetInfluenceBusesTests(unittest.TestCase):
             }
         )
 
-        self.assertEqual(get_influence_buses(psse, [1, 1], 2), [1, 2, 3, 4])
+        self.assertEqual(
+            get_influence_buses([1, 1], 2, psspy_module=psse),
+            [1, 2, 3, 4],
+        )
 
     def test_zero_levels_returns_unique_starting_buses(self):
-        self.assertEqual(get_influence_buses(FakePSSE({}), [5, 5, 6], 0), [5, 6])
+        self.assertEqual(
+            get_influence_buses([5, 5, 6], 0, psspy_module=FakePSSE({})),
+            [5, 6],
+        )
 
     def test_rejects_negative_levels_and_psse_initialization_errors(self):
         with self.assertRaises(ValueError):
-            get_influence_buses(FakePSSE({}), [1], -1)
+            get_influence_buses([1], -1, psspy_module=FakePSSE({}))
         with self.assertRaises(RuntimeError):
-            get_influence_buses(FakePSSE({}, initialization_error=2), [1], 1)
+            get_influence_buses(
+                [1], 1, psspy_module=FakePSSE({}, initialization_error=2)
+            )
 
 
 if __name__ == "__main__":

@@ -1,15 +1,11 @@
-import psse34
-import psspy
-import sliderPy
-
-from psse_sld_color import SLDColorer, get_influence_buses
+from psse_sld_color import SLDColorer, get_influence_buses, initialize_psse
 
 
-psspy.psseinit()
+initialize_psse()
 
-colorer = SLDColorer(sliderPy)
+colorer = SLDColorer()
 seed_buses = [2272, 2356, 2228, 2298]
-influence_buses = get_influence_buses(psspy, seed_buses, levels=2)
+influence_buses = get_influence_buses(seed_buses, levels=2)
 
 colorer.color_by_buses(
     influence_buses,

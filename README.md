@@ -39,17 +39,15 @@ backend de construcción para instalaciones modernas.
 
 Agrega la raíz del repositorio al `PYTHONPATH` de la instalación de Python que
 usa PSSE. Ejecuta este código dentro de la sesión/entorno compatible con PSSE
-34; `psse34`, `psspy` y `sliderPy` no forman parte de este repositorio.
+34. El paquete importa internamente `psse34`, `psspy` y `sliderPy` desde la
+instalación local de PSSE; por sus licencias, esos módulos no se distribuyen
+con este repositorio.
 
 ```python
-import psse34
-import psspy
-import sliderPy
+from psse_sld_color import SLDColorer, get_influence_buses, initialize_psse
 
-from psse_sld_color import SLDColorer, get_influence_buses
-
-psspy.psseinit()
-colorer = SLDColorer(sliderPy)
+initialize_psse()
+colorer = SLDColorer()
 
 # Colorear solo líneas conectadas a los buses indicados.
 colorer.color_by_buses(
@@ -61,7 +59,7 @@ colorer.color_by_buses(
 # Reemplazar por el MapString exacto de un componente del diagrama.
 colorer.color_component("LII 2272 2356 1", color=(0, 255, 0))
 
-influence = get_influence_buses(psspy, [2272], levels=2)
+influence = get_influence_buses([2272], levels=2)
 colorer.color_by_buses(influence, color=(0, 0, 255))
 ```
 
