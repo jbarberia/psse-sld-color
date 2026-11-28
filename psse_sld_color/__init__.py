@@ -1,4 +1,3 @@
-import psse34
 from .coloring import SLDColorer
 from .map_strings import Equipment, parse_map_string
 from .psse import initialize_psse
