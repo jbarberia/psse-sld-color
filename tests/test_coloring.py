@@ -78,6 +78,33 @@ class SLDColorerTests(unittest.TestCase):
 
         self.assertEqual([item.component_type for item in equipment], ["ME", "BU"])
 
+    def test_lists_sld_components_filtered_by_color(self):
+        # FakeComponent doesn't implement GetColor in its base, add it locally
+        class ColorableComponent(FakeComponent):
+            def __init__(self, map_string, color):
+                super(ColorableComponent, self).__init__(map_string)
+                self.color = color
+
+            def GetColor(self):
+                return self.color
+
+        red = (255, 0, 0)
+        blue = (0, 0, 255)
+        colorer = SLDColorer(
+            FakeSlider(
+                [
+                    ColorableComponent("ME 10 1", red),
+                    ColorableComponent("BU 20", blue),
+                ]
+            )
+        )
+
+        red_items = colorer.list_sld_components(color=red)
+        self.assertEqual([i.component_type for i in red_items], ["ME"])
+
+        all_items = colorer.list_sld_components()
+        self.assertEqual(len(all_items), 2)
+
     def test_rejects_unknown_component_type_in_list(self):
         colorer = SLDColorer(FakeSlider([]))
 
