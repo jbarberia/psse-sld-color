@@ -1,0 +1,96 @@
+import unittest
+
+from psse_sld_color.coloring import SLDColorer
+
+
+class FakeComponent(object):
+    def __init__(self, map_string, links=None):
+        self.map_string = map_string
+        self.links = list(links or [])
+        self.color = None
+        self.update_count = 0
+
+    def GetMapString(self):
+        return self.map_string
+
+    def GetLinks(self):
+        return self.links
+
+    def SetColor(self, color):
+        self.color = color
+
+    def Update(self):
+        self.update_count += 1
+
+
+class FakeDiagram(object):
+    def __init__(self, components):
+        self.components = components
+
+    def GetComponents(self):
+        return self.components
+
+
+class FakeDocument(object):
+    def __init__(self, diagram):
+        self.diagram = diagram
+
+    def GetDiagram(self):
+        return self.diagram
+
+
+class FakeSlider(object):
+    def __init__(self, components):
+        self.document = FakeDocument(FakeDiagram(components))
+
+    def GetActiveDocument(self):
+        return self.document
+
+    @staticmethod
+    def RGB(red, green, blue):
+        return red, green, blue
+
+
+class SLDColorerTests(unittest.TestCase):
+    def test_filters_by_equipment_type_and_colors_linked_objects(self):
+        link = FakeComponent("link")
+        line = FakeComponent("LII 10 20 1", [link])
+        transformer = FakeComponent("TR 20 30 1")
+        colorer = SLDColorer(FakeSlider([line, transformer]))
+
+        count = colorer.color_by_buses(
+            [10], color=(1, 2, 3), equipment_types=("LII",)
+        )
+
+        self.assertEqual(count, 1)
+        self.assertEqual(line.color, (1, 2, 3))
+        self.assertEqual(link.color, (1, 2, 3))
+        self.assertIsNone(transformer.color)
+
+    def test_colors_only_the_exact_map_string(self):
+        first = FakeComponent("LII 10 20 1")
+        second = FakeComponent("LII 10 20 2")
+        colorer = SLDColorer(FakeSlider([first, second]))
+
+        count = colorer.color_component("LII 10 20 2", (4, 5, 6))
+
+        self.assertEqual(count, 1)
+        self.assertIsNone(first.color)
+        self.assertEqual(second.color, (4, 5, 6))
+
+    def test_rejects_ambiguous_exact_selection(self):
+        components = [FakeComponent("LII 10 20 1") for unused in range(2)]
+        colorer = SLDColorer(FakeSlider(components))
+
+        with self.assertRaises(RuntimeError):
+            colorer.color_component("LII 10 20 1")
+
+    def test_rejects_unknown_equipment_filter(self):
+        colorer = SLDColorer(FakeSlider([]))
+
+        with self.assertRaises(ValueError):
+            colorer.color_by_buses([10], equipment_types=("UNKNOWN",))
+
+
+if __name__ == "__main__":
+    unittest.main()
